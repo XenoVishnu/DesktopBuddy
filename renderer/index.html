@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Desktop-Begleiter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sprechblase -->
+  <div id="bubble" class="interactive hidden"><span id="bubble-text"></span></div>
+
+  <!-- Stimm-Anzeige -->
+  <div id="voice" class="interactive hidden">
+    <div class="voice-title">KI-Stimme aktiv</div>
+    <canvas id="wave" width="180" height="46"></canvas>
+  </div>
+
+  <!-- Die Figur -->
+  <div id="stage">
+    <div id="character" class="interactive idle" title="Klicken zum Reden, ziehen zum Verschieben, Rechtsklick für Menü">
+      <img id="custom-avatar" class="hidden" alt="" draggable="false" />
+      <svg id="nova" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="1" stop-color="#d9e2f0" />
+          </linearGradient>
+          <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b2140" />
+            <stop offset="1" stop-color="#0d1026" />
+          </linearGradient>
+          <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffb86b" stop-opacity="0.9" />
+            <stop offset="1" stop-color="#ffb86b" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Schatten -->
+        <ellipse id="shadow" cx="100" cy="248" rx="46" ry="7" fill="#000" opacity="0.25" />
+
+        <g id="body-group">
+          <!-- Antenne -->
+          <g id="antenna">
+            <line x1="100" y1="34" x2="100" y2="14" stroke="#c3cde0" stroke-width="4" stroke-linecap="round" />
+            <circle cx="100" cy="12" r="12" fill="url(#glow)" />
+            <circle id="antenna-tip" cx="100" cy="12" r="6" fill="#ff9f43" />
+          </g>
+
+          <!-- Ohren -->
+          <rect x="18" y="70" width="18" height="44" rx="9" fill="#ff9f43" />
+          <rect x="164" y="70" width="18" height="44" rx="9" fill="#ff9f43" />
+
+          <!-- Kopf -->
+          <rect x="30" y="32" width="140" height="122" rx="56" fill="url(#shell)" stroke="#b8c4d8" stroke-width="2" />
+          <!-- Gesichtsbildschirm -->
+          <rect x="46" y="52" width="108" height="80" rx="38" fill="url(#screen)" />
+
+          <!-- Augen -->
+          <g id="eyes" fill="#7cf3d0">
+            <g id="eye-left"><ellipse cx="78" cy="88" rx="10" ry="13" /></g>
+            <g id="eye-right"><ellipse cx="122" cy="88" rx="10" ry="13" /></g>
+            <path id="wink-right" d="M112 90 Q122 80 132 90" stroke="#7cf3d0" stroke-width="5" fill="none" stroke-linecap="round" opacity="0" />
+          </g>
+          <!-- Wangen -->
+          <ellipse cx="62" cy="110" rx="8" ry="4" fill="#ff7aa8" opacity="0.55" />
+          <ellipse cx="138" cy="110" rx="8" ry="4" fill="#ff7aa8" opacity="0.55" />
+          <!-- Mund -->
+          <path id="mouth" d="M90 112 Q100 120 110 112" stroke="#7cf3d0" stroke-width="4" fill="none" stroke-linecap="round" />
+          <ellipse id="mouth-open" cx="100" cy="115" rx="7" ry="5" fill="#7cf3d0" opacity="0" />
+
+          <!-- Körper -->
+          <path d="M62 160 Q100 150 138 160 L132 214 Q100 228 68 214 Z" fill="url(#shell)" stroke="#b8c4d8" stroke-width="2" />
+          <circle id="core" cx="100" cy="186" r="10" fill="#ff9f43" />
+          <circle cx="100" cy="186" r="16" fill="url(#glow)" opacity="0.6" />
+
+          <!-- Arme -->
+          <g id="arm-left"><rect x="40" y="164" width="18" height="44" rx="9" fill="url(#shell)" stroke="#b8c4d8" stroke-width="2" /></g>
+          <g id="arm-right"><rect x="142" y="164" width="18" height="44" rx="9" fill="url(#shell)" stroke="#b8c4d8" stroke-width="2" /></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Eingabe -->
+  <form id="input-bar" class="interactive hidden" autocomplete="off">
+    <input id="input" type="text" placeholder="Schreib mir was …" />
+    <button type="submit" title="Senden">➤</button>
+  </form>
+
+  <!-- Einstellungen -->
+  <div id="settings" class="interactive hidden">
+    <h2>Einstellungen</h2>
+    <label>Name <input id="s-name" type="text" /></label>
+    <label>Persönlichkeit <textarea id="s-persona" rows="5"></textarea></label>
+    <label>KI-Modell
+      <select id="s-provider">
+        <option value="anthropic">Claude (Anthropic API-Schlüssel)</option>
+        <option value="ollama">Lokales Modell (Ollama)</option>
+      </select>
+    </label>
+    <div id="sec-anthropic">
+      <label>Anthropic API-Schlüssel
+        <input id="s-key" type="password" placeholder="sk-ant-…" />
+        <small id="s-key-hint"></small>
+      </label>
+    </div>
+    <div id="sec-ollama" class="hidden">
+      <label>Ollama-Adresse <input id="s-ollama-url" type="text" placeholder="http://localhost:11434" /></label>
+      <label>Modell
+        <select id="s-ollama-model"></select>
+      </label>
+      <div class="row">
+        <button type="button" id="s-ollama-refresh">Modelle neu laden</button>
+        <small id="s-ollama-hint"></small>
+      </div>
+    </div>
+    <div class="row">
+      <span>Eigenes Bild</span>
+      <button type="button" id="s-avatar">Wählen…</button>
+      <button type="button" id="s-avatar-reset">Standard</button>
+    </div>
+    <small id="s-avatar-path"></small>
+    <label class="check"><input id="s-voice" type="checkbox" /> Antworten vorlesen</label>
+    <label>Stimme <select id="s-voicename"></select></label>
+    <label class="check"><input id="s-idle" type="checkbox" /> Ab und zu von selbst etwas sagen</label>
+    <label>Größe <input id="s-scale" type="range" min="0.6" max="1.3" step="0.05" /></label>
+    <div class="row end">
+      <button type="button" id="s-cancel">Abbrechen</button>
+      <button type="button" id="s-save" class="primary">Speichern</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

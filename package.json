@@ -1,0 +1,15 @@
+{
+  "name": "desktop-begleiter",
+  "version": "0.1.0",
+  "description": "Ein kleiner KI-Begleiter, der auf deinem Desktop lebt",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  },
+  "devDependencies": {
+    "electron": "~39.8.10"
+  }
+}
